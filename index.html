@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sports Creator</title>
+<style>
+:root{--bg:#0b1220;--panel:#151f33;--panel2:#1d2a42;--text:#f4f7ff;--muted:#aab7ce;--blue:#4e8cff;--green:#36c98f;--gold:#f4c45e;--line:#2c3b56}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-serif}
+header{padding:22px max(18px,calc((100% - 1180px)/2));background:linear-gradient(120deg,#142d50,#1c4777);border-bottom:1px solid #35557d}
+.brand{font-size:clamp(25px,4vw,38px);font-weight:900;letter-spacing:.5px}.tagline{color:#d4e3fa;margin-top:7px}
+.notice{max-width:1180px;margin:16px auto 0;padding:13px 16px;border:1px solid #8a692d;background:#342b1a;color:#ffe6a8;border-radius:12px;line-height:1.45}
+main{max-width:1180px;margin:22px auto;padding:0 16px 40px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+nav button,.btn{border:0;border-radius:10px;padding:11px 15px;background:var(--panel2);color:var(--text);font-weight:700;cursor:pointer}
+nav button.active,.btn.primary{background:var(--blue);color:white}button:hover{filter:brightness(1.12)}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #9fc2ff;outline-offset:2px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:18px}
+h1,h2,h3{margin-top:0}h2{font-size:23px}.muted{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.card{background:var(--panel2);border:1px solid var(--line);padding:16px;border-radius:14px}
+.card h3{margin:0 0 8px}.big{font-size:28px;font-weight:900}.field{display:flex;flex-direction:column;gap:7px;margin-bottom:13px}
+label{font-weight:700;font-size:14px;color:#dbe5f5}
+input,select,textarea{width:100%;padding:12px;border-radius:9px;border:1px solid #40516d;background:#0e1728;color:white;font:inherit}textarea{min-height:130px;resize:vertical;line-height:1.5}
+form .btn{margin-top:4px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.small{font-size:13px;color:var(--muted)}.pill{display:inline-block;border-radius:99px;padding:5px 9px;font-size:12px;font-weight:800;background:#263d60;color:#cfe0ff}
+.live{background:#3b2029;color:#ffb5bf}.empty{padding:24px;text-align:center;color:var(--muted);border:1px dashed #43516a;border-radius:12px}
+.score{font-size:24px;font-weight:900}.hidden{display:none!important}
+#message{padding:11px 14px;border-radius:10px;margin:0 0 16px;background:#173c32;color:#b8ffe3;display:none}
+#message.error{background:#48252b;color:#ffd0d5}
+footer{text-align:center;color:var(--muted);padding:22px;font-size:13px}
+@media(max-width:600px){header{padding:20px 16px}.panel{padding:15px}nav button{flex:1}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">🏆 SPORTS CREATOR</div>
+  <div class="tagline">CREATE YOUR SPORT. HOST YOUR GAME. WIN TOURNAMENTS.</div>
+</header>
+<div class="notice"><strong>📢 THIS WILL ONLY BE OPEN FOR A LITTLE BIT!</strong><br>Sports Creator is a 5th grade school project. It will be closed later, so enjoy it while it lasts!</div>
+<main>
+<nav aria-label="Main navigation">
+  <button type="button" class="active" data-tab="home">Home</button>
+  <button type="button" data-tab="create">Create a Sport</button>
+  <button type="button" data-tab="live">Live Games</button>
+  <button type="button" data-tab="tournaments">Tournaments</button>
+  <button type="button" data-tab="leaderboard">Leaderboard</button>
+</nav>
+<div id="message" role="status" aria-live="polite"></div>
+
+<section id="home" class="tab">
+  <div class="panel">
+    <h2>Welcome to Sports Creator!</h2>
+    <p class="muted">Make up your own sport, set its rules, start a match, and organize a tournament. Your sports are saved in this browser on this device.</p>
+    <div class="grid">
+      <div class="card"><div class="big" id="sportCount">0</div><div class="muted">My Sports</div></div>
+      <div class="card"><div class="big" id="liveCount">0</div><div class="muted">Live Games</div></div>
+      <div class="card"><div class="big" id="tournamentCount">0</div><div class="muted">Tournaments</div></div>
+    </div>
+  </div>
+  <div class="panel"><h2>Getting started</h2><div class="grid">
+    <div class="card"><h3>1. Create</h3><p class="muted">Invent a sport and choose how players score.</p></div>
+    <div class="card"><h3>2. Play live</h3><p class="muted">Start a match and update the score as you play.</p></div>
+    <div class="card"><h3>3. Compete</h3><p class="muted">Make a tournament and keep track of the champion.</p></div>
+  </div></div>
+</section>
+
+<section id="create" class="tab hidden">
+  <div class="panel">
+    <h2>🎨 Create your own sport</h2>
+    <form id="sportForm">
+      <div class="field"><label for="creationMode">How do you want to create your sport?</label>
+        <select id="creationMode"><option value="explain">Explain it in your own words</option><option value="code">Write code (JSON)</option></select>
+      </div>
+      <div id="explainModePanel">
+        <div class="field"><label for="sportName">Sport name</label><input id="sportName" maxlength="35" placeholder="Example: Rocket Ball"></div>
+        <div class="grid">
+          <div class="field"><label for="sportType">Sport style</label><select id="sportType"><option>Team sport</option><option>Solo sport</option><option>Racing</option><option>Target sport</option><option>Other</option></select></div>
+          <div class="field"><label for="players">Players per team</label><input id="players" type="number" min="1" max="50" value="5"></div>
+        </div>
+        <div class="field"><label for="sportExplanation">Explain how your sport works</label><textarea id="sportExplanation" maxlength="1200" placeholder="Example: Players pass a rocket ball to teammates and try to throw it through the other team's goal. Each goal is worth 2 points. No pushing. The team with the most points after 10 minutes wins."></textarea></div>
+        <p class="small">Your explanation will be saved with your sport so everyone can read how it works.</p>
+      </div>
+      <div id="codeModePanel" class="hidden">
+        <div class="field"><label for="sportCode">Sport code (JSON)</label><textarea id="sportCode" spellcheck="false" placeholder='{
+  "name": "Rocket Ball",
+  "type": "Team sport",
+  "players": 5,
+  "scoring": "Each goal is worth 2 points",
+  "rules": "No pushing. Most points wins.",
+  "description": "Players pass a rocket ball and try to score in the other team's goal."
+}'></textarea></div>
+        <p class="small">Use the example format. This safely reads your sport settings; it does not run JavaScript code.</p>
+      </div>
+      <button class="btn primary" id="createSportButton" type="submit">＋ Create Sport</button>
+    </form>
+  </div>
+  <div class="panel"><h2>My Sports</h2><div id="sportsList" class="grid"></div></div>
+</section>
+
+<section id="live" class="tab hidden">
+  <div class="panel">
+    <h2>🔴 Start a live game</h2>
+    <form id="liveForm">
+      <div class="field"><label for="liveSport">Choose your sport</label><select id="liveSport" required></select></div>
+      <div class="grid">
+        <div class="field"><label for="teamA">Team or player 1</label><input id="teamA" maxlength="30" placeholder="Team Blue" required></div>
+        <div class="field"><label for="teamB">Team or player 2</label><input id="teamB" maxlength="30" placeholder="Team Red" required></div>
+      </div>
+      <button class="btn primary" type="submit">▶ Start Game</button>
+    </form>
+    <p class="small">Live games here are local demonstrations. Other people cannot join over the internet in this single-file version.</p>
+  </div>
+  <div class="panel"><h2>Live games</h2><div id="liveList" class="grid"></div></div>
+</section>
+
+<section id="tournaments" class="tab hidden">
+  <div class="panel">
+    <h2>🏆 Create a tournament</h2>
+    <form id="tournamentForm">
+      <div class="field"><label for="tournamentName">Tournament name</label><input id="tournamentName" maxlength="45" placeholder="Sports Creator Cup" required></div>
+      <div class="field"><label for="tournamentSport">Sport</label><select id="tournamentSport" required></select></div>
+      <div class="field"><label for="participants">Players or teams (separate with commas)</label><input id="participants" maxlength="300" placeholder="Team Blue, Team Red, Team Green, Team Gold" required></div>
+      <button class="btn primary" type="submit">＋ Create Tournament</button>
+    </form>
+    <p class="small">This prototype makes a participant list and lets you record a champion. It does not automatically run matches or connect players online.</p>
+  </div>
+  <div class="panel"><h2>My tournaments</h2><div id="tournamentList" class="grid"></div></div>
+</section>
+
+<section id="leaderboard" class="tab hidden">
+  <div class="panel"><h2>🥇 Leaderboard</h2><p class="muted">Champions recorded in your tournaments appear here.</p><div id="leaderboardList"></div></div>
+</section>
+</main>
+<footer>Sports Creator • A 5th Grade Project • This project will close later.</footer>
+
+<script>
+(() => {
+  "use strict";
+  const KEY = "sportsCreatorSchoolProject_v2";
+  let data = {sports:[], games:[], tournaments:[]};
+  const $ = id => document.getElementById(id);
+  const esc = value => String(value).replace(/[&<>"']/g, ch => ({
+    "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+  }[ch]));
+
+  try {
+    const saved = JSON.parse(window.localStorage.getItem(KEY) || "null");
+    if (saved && Array.isArray(saved.sports) && Array.isArray(saved.games) && Array.isArray(saved.tournaments)) data = saved;
+  } catch (error) {
+    console.warn("Saved data could not be loaded:", error);
+  }
+
+  function showMessage(message, isError=false) {
+    const box = $("message");
+    box.textContent = message;
+    box.classList.toggle("error", isError);
+    box.style.display = "block";
+  }
+
+  function save() {
+    try {
+      window.localStorage.setItem(KEY, JSON.stringify(data));
+    } catch (error) {
+      console.warn("Browser storage is unavailable:", error);
+      showMessage("Your item was created, but this browser cannot save it after you close the page.", true);
+    }
+    render();
+  }
+
+  function empty(message) {
+    return `<div class="empty">${esc(message)}</div>`;
+  }
+
+  function sportOptions(selectId) {
+    const select = $(selectId);
+    const previous = select.value;
+    select.innerHTML = data.sports.map(sport =>
+      `<option value="${esc(sport.id)}">${esc(sport.name)}</option>`
+    ).join("");
+    if (!data.sports.length) select.innerHTML = '<option value="">Create a sport first</option>';
+    if (data.sports.some(sport => String(sport.id) === previous)) select.value = previous;
+  }
+
+  function render() {
+    $("sportCount").textContent = data.sports.length;
+    $("liveCount").textContent = data.games.filter(game => game.active).length;
+    $("tournamentCount").textContent = data.tournaments.length;
+
+    $("sportsList").innerHTML = data.sports.length ? data.sports.map(sport => `
+      <div class="card">
+        <span class="pill">${esc(sport.type)}</span><h3>${esc(sport.name)}</h3>
+        <p class="muted">${esc(sport.players)} players per team</p>
+        <p><b>Scoring:</b> ${esc(sport.scoring)}</p><p><b>Rules:</b> ${esc(sport.rules)}</p>${sport.description ? `<p><b>Sport explanation:</b> ${esc(sport.description)}</p>` : ""}
+        <button type="button" class="btn" data-delete-sport="${esc(sport.id)}">Delete sport</button>
+      </div>`).join("") : empty("You have not created a sport yet.");
+
+    $("liveList").innerHTML = data.games.length ? data.games.map(game => `
+      <div class="card">
+        <span class="pill ${game.active ? "live" : ""}">${game.active ? "● LIVE" : "FINISHED"}</span>
+        <h3>${esc(game.sportName)}</h3>
+        <div class="score">${esc(game.a)} ${game.scoreA} – ${game.scoreB} ${esc(game.b)}</div>
+        <div class="actions">
+          ${game.active ? `<button type="button" class="btn" data-score="${esc(game.id)},A">+1 ${esc(game.a)}</button>
+          <button type="button" class="btn" data-score="${esc(game.id)},B">+1 ${esc(game.b)}</button>
+          <button type="button" class="btn primary" data-finish="${esc(game.id)}">End game</button>` : ""}
+          <button type="button" class="btn" data-delete-game="${esc(game.id)}">Remove</button>
+        </div>
+      </div>`).join("") : empty("No games yet. Create a sport, then start a live game.");
+
+    $("tournamentList").innerHTML = data.tournaments.length ? data.tournaments.map(tournament => `
+      <div class="card">
+        <span class="pill">TOURNAMENT</span><h3>${esc(tournament.name)}</h3>
+        <p class="muted">${esc(tournament.sportName)}</p><b>Participants</b>
+        <ol>${tournament.participants.map(person => `<li>${esc(person)}</li>`).join("")}</ol>
+        ${tournament.champion
+          ? `<p>🥇 Champion: <b>${esc(tournament.champion)}</b></p>`
+          : `<div class="field"><label for="champ-${esc(tournament.id)}">Record champion</label>
+             <select id="champ-${esc(tournament.id)}">${tournament.participants.map(person => `<option>${esc(person)}</option>`).join("")}</select></div>
+             <button type="button" class="btn primary" data-champion="${esc(tournament.id)}">Save Champion</button>`}
+        <div class="actions"><button type="button" class="btn" data-delete-tournament="${esc(tournament.id)}">Remove tournament</button></div>
+      </div>`).join("") : empty("No tournaments yet. Create your first tournament!");
+
+    const wins = {};
+    data.tournaments.forEach(tournament => {
+      if (tournament.champion) wins[tournament.champion] = (wins[tournament.champion] || 0) + 1;
+    });
+    const sorted = Object.entries(wins).sort((a,b) => b[1] - a[1]);
+    $("leaderboardList").innerHTML = sorted.length
+      ? `<ol>${sorted.map(([name,count]) => `<li><b>${esc(name)}</b> — ${count} tournament ${count === 1 ? "win" : "wins"}</li>`).join("")}</ol>`
+      : empty("No champions yet. Finish a tournament and record its champion.");
+
+    sportOptions("liveSport");
+    sportOptions("tournamentSport");
+  }
+
+  document.querySelectorAll("nav button[data-tab]").forEach(button => {
+    button.addEventListener("click", () => {
+      document.querySelectorAll("nav button[data-tab]").forEach(item => item.classList.toggle("active", item === button));
+      document.querySelectorAll(".tab").forEach(section => section.classList.toggle("hidden", section.id !== button.dataset.tab));
+      $("message").style.display = "none";
+    });
+  });
+
+  $("creationMode").addEventListener("change", () => {
+    const useCode = $("creationMode").value === "code";
+    $("explainModePanel").classList.toggle("hidden", useCode);
+    $("codeModePanel").classList.toggle("hidden", !useCode);
+  });
+
+  $("sportForm").addEventListener("submit", event => {
+    event.preventDefault();
+    let sport;
+    if ($("creationMode").value === "code") {
+      try {
+        const config = JSON.parse($("sportCode").value);
+        const name = String(config.name || "").trim();
+        const type = String(config.type || "Other").trim();
+        const players = Number(config.players);
+        const scoring = String(config.scoring || "").trim();
+        const rules = String(config.rules || "").trim();
+        const description = String(config.description || "").trim();
+        if (!name || !scoring || !rules || !Number.isInteger(players) || players < 1 || players > 50) {
+          showMessage("Your JSON needs name, scoring, rules, and players (a whole number from 1 to 50).", true);
+          return;
+        }
+        sport = {name, type, players, scoring, rules, description};
+      } catch (error) {
+        showMessage("That code is not valid JSON. Check the commas, quotation marks, and braces, then try again.", true);
+        return;
+      }
+    } else {
+      const name = $("sportName").value.trim();
+      const players = Number($("players").value);
+      const description = $("sportExplanation").value.trim();
+      if (!name || !description || !Number.isInteger(players) || players < 1 || players > 50) {
+        showMessage("Enter a sport name, explain how it works, and choose 1–50 players per team.", true);
+        return;
+      }
+      sport = {
+        name,
+        type: $("sportType").value,
+        players,
+        scoring: "Scoring is explained in the sport description.",
+        rules: "See the sport description for the rules.",
+        description
+      };
+    }
+
+    data.sports.unshift({
+      id: String(Date.now()) + String(Math.floor(Math.random() * 100000)),
+      ...sport
+    });
+    event.target.reset();
+    $("players").value = 5;
+    $("creationMode").value = "explain";
+    $("explainModePanel").classList.remove("hidden");
+    $("codeModePanel").classList.add("hidden");
+    save();
+    showMessage(`🎉 ${sport.name} was created! You can now start a live game or make a tournament.`);
+  });
+
+  $("liveForm").addEventListener("submit", event => {
+    event.preventDefault();
+    const sport = data.sports.find(item => String(item.id) === $("liveSport").value);
+    if (!sport) { showMessage("Create a sport first, then start a game.", true); return; }
+    const a = $("teamA").value.trim(), b = $("teamB").value.trim();
+    if (!a || !b) { showMessage("Enter both teams or players.", true); return; }
+    data.games.unshift({id:String(Date.now()) + "g", sportName:sport.name, a, b, scoreA:0, scoreB:0, active:true});
+    $("teamA").value = ""; $("teamB").value = "";
+    save();
+    showMessage("🔴 Your live game has started!");
+  });
+
+  $("tournamentForm").addEventListener("submit", event => {
+    event.preventDefault();
+    const sport = data.sports.find(item => String(item.id) === $("tournamentSport").value);
+    if (!sport) { showMessage("Create a sport first, then make a tournament.", true); return; }
+    const name = $("tournamentName").value.trim();
+    const participants = [...new Set($("participants").value.split(",").map(item => item.trim()).filter(Boolean))];
+    if (!name || participants.length < 2) { showMessage("Enter a tournament name and at least two players or teams, separated by commas.", true); return; }
+    data.tournaments.unshift({id:String(Date.now()) + "t", name, sportName:sport.name, participants, champion:""});
+    event.target.reset();
+    save();
+    showMessage(`🏆 ${name} was created!`);
+  });
+
+  document.addEventListener("click", event => {
+    const button = event.target.closest("button");
+    if (!button) return;
+
+    if (button.dataset.score) {
+      const [id, team] = button.dataset.score.split(",");
+      const game = data.games.find(item => String(item.id) === id);
+      if (game && game.active) { if (team === "A") game.scoreA++; else game.scoreB++; save(); }
+    } else if (button.dataset.finish) {
+      const game = data.games.find(item => String(item.id) === button.dataset.finish);
+      if (game) { game.active = false; save(); }
+    } else if (button.dataset.deleteSport) {
+      const id = button.dataset.deleteSport;
+      const sport = data.sports.find(item => String(item.id) === id);
+      if (sport && window.confirm(`Delete ${sport.name}?`)) {
+        data.sports = data.sports.filter(item => String(item.id) !== id);
+        save();
+      }
+    } else if (button.dataset.deleteGame) {
+      data.games = data.games.filter(item => String(item.id) !== button.dataset.deleteGame);
+      save();
+    } else if (button.dataset.deleteTournament) {
+      data.tournaments = data.tournaments.filter(item => String(item.id) !== button.dataset.deleteTournament);
+      save();
+    } else if (button.dataset.champion) {
+      const tournament = data.tournaments.find(item => String(item.id) === button.dataset.champion);
+      const winnerSelect = $("champ-" + tournament?.id);
+      if (tournament && winnerSelect) { tournament.champion = winnerSelect.value; save(); }
+    }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
