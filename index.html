@@ -1,104 +1,988 @@
-import { createClient } from "npm:@supabase/supabase-js@2";
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sports Creator</title>
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
-const anonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
-const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+<style>
+:root {
+  --bg:#071426;
+  --panel:#10243e;
+  --panel2:#162e4d;
+  --blue:#2388ff;
+  --yellow:#ffd43b;
+  --text:#f4f7ff;
+  --muted:#a9bbd2;
+  --red:#ff5555;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Arial,sans-serif;
+}
+header{
+  padding:22px;
+  background:#0b1d34;
+  border-bottom:2px solid #1d426b;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:12px;
+}
+h1{margin:0;color:#62aaff}
+header small{color:var(--muted)}
+button,input,textarea,select{
+  font:inherit;
+  border-radius:8px;
+}
+button{
+  border:0;
+  background:var(--blue);
+  color:white;
+  padding:10px 15px;
+  cursor:pointer;
+  font-weight:bold;
+}
+button:hover{filter:brightness(1.12)}
+button:disabled{opacity:.5;cursor:not-allowed}
+input,textarea,select{
+  width:100%;
+  padding:11px;
+  border:1px solid #385474;
+  background:#091a2e;
+  color:white;
+  margin:6px 0 12px;
+}
+textarea{min-height:85px;resize:vertical}
+label{font-weight:bold;font-size:14px}
+.container{max-width:1150px;margin:auto;padding:20px}
+.banner{
+  background:#173d69;
+  border:1px solid #3987d9;
+  padding:15px;
+  border-radius:12px;
+  text-align:center;
+  font-weight:bold;
+  margin-bottom:20px;
+}
+.panel{
+  background:var(--panel);
+  border:1px solid #254463;
+  border-radius:13px;
+  padding:18px;
+  margin-bottom:18px;
+}
+h2{margin-top:0}
+h3{margin-top:0}
+.muted{color:var(--muted)}
+.hidden{display:none!important}
+.auth{
+  max-width:430px;
+  margin:55px auto;
+}
+.tabs{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-bottom:20px;
+}
+.tabs button{background:#193653}
+.tabs button.active{background:var(--blue)}
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+  gap:14px;
+}
+.item{
+  background:var(--panel2);
+  border:1px solid #315477;
+  padding:16px;
+  border-radius:12px;
+  overflow-wrap:anywhere;
+}
+.owner-game{
+  background:#302a12;
+  border:2px solid var(--yellow);
+  box-shadow:0 0 12px #ffd43b22;
+}
+.owner-game-label{
+  display:inline-block;
+  background:var(--yellow);
+  color:#171300;
+  padding:5px 9px;
+  border-radius:6px;
+  font-size:12px;
+  font-weight:bold;
+  margin-bottom:10px;
+}
+.score{
+  font-size:27px;
+  font-weight:bold;
+  text-align:center;
+  margin:12px;
+}
+.small{font-size:13px;color:var(--muted)}
+.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+.danger{background:var(--red)}
+.yellow{background:#b78b00;color:#171300}
+.status{padding:7px;border-radius:7px;background:#193653;display:inline-block}
+hr{border:0;border-top:1px solid #315477;margin:17px 0}
+#message{margin:12px 0;color:#ffd43b}
+footer{text-align:center;padding:25px;color:var(--muted)}
+</style>
+</head>
 
-const admin = createClient(supabaseUrl, serviceKey, {
-  auth: { persistSession: false, autoRefreshToken: false },
-});
+<body>
 
-const publicAuth = createClient(supabaseUrl, anonKey, {
-  auth: { persistSession: false, autoRefreshToken: false },
-});
+<header>
+  <div>
+    <h1>🏆 Sports Creator</h1>
+    <small>Create sports. Play games. Start tournaments.</small>
+  </div>
+  <div id="accountArea" class="hidden">
+    <span id="welcome"></span>
+    <button onclick="logout()">Log Out</button>
+  </div>
+</header>
 
-function response(data: unknown, status = 200) {
-  return new Response(JSON.stringify(data), {
-    status,
-    headers: { ...corsHeaders, "Content-Type": "application/json" },
-  });
+<div class="container">
+
+<div class="banner">
+  THIS WILL ONLY BE OPEN FOR A LITTLE BIT!
+</div>
+
+<section id="authScreen" class="panel auth">
+  <h2>Welcome to Sports Creator</h2>
+  <p class="muted">Sign in or create an account to join the community.</p>
+
+  <label for="username">Username</label>
+  <input id="username" maxlength="20" placeholder="Your username" autocomplete="username">
+
+  <label for="password">Password</label>
+  <input id="password" type="password" placeholder="Your password" autocomplete="current-password">
+
+  <div class="actions">
+    <button onclick="authenticate('login')">Log In</button>
+    <button onclick="authenticate('signup')">Sign Up</button>
+  </div>
+  <div id="authMessage"></div>
+</section>
+
+<main id="app" class="hidden">
+
+  <div class="tabs">
+    <button class="active" onclick="showTab('sports',this)">Sports</button>
+    <button onclick="showTab('games',this)">Live Games</button>
+    <button onclick="showTab('tournaments',this)">Tournaments</button>
+    <button onclick="showTab('news',this)">Announcements</button>
+    <button onclick="showTab('polls',this)">Polls</button>
+    <button onclick="showTab('countdowns',this)">Countdowns</button>
+    <button onclick="showTab('minigames',this)">Minigames</button>
+    <button id="ownerTab" class="hidden" onclick="showTab('owner',this)">👑 Owner Panel</button>
+  </div>
+
+  <div id="message"></div>
+
+  <section id="sports" class="tab">
+    <div class="panel">
+      <h2>Create a Sport</h2>
+      <p class="muted">Create your own sport by explaining it or entering JSON.</p>
+
+      <label for="sportMode">Creation method</label>
+      <select id="sportMode" onchange="changeSportMode()">
+        <option value="explain">Explain my sport</option>
+        <option value="json">Enter JSON</option>
+      </select>
+
+      <div id="explainFields">
+        <label for="sportName">Sport name</label>
+        <input id="sportName" placeholder="Example: Rocketball">
+
+        <label for="sportDescription">Description</label>
+        <textarea id="sportDescription" placeholder="Explain how your sport works..."></textarea>
+
+        <label for="sportPoints">How points work</label>
+        <textarea id="sportPoints" placeholder="Explain how players earn points..."></textarea>
+      </div>
+
+      <div id="jsonFields" class="hidden">
+        <label for="sportJSON">Sport JSON</label>
+        <textarea id="sportJSON" placeholder='{"name":"Rocketball","description":"A team sport","points":"Score by getting the ball into the goal"}'></textarea>
+      </div>
+
+      <button onclick="createSport()">Create Sport</button>
+    </div>
+
+    <h2>Community Sports</h2>
+    <div id="sportsList" class="grid"></div>
+  </section>
+
+  <section id="games" class="tab hidden">
+    <div class="panel">
+      <h2>Start a Live Game</h2>
+
+      <label for="gameSport">Sport</label>
+      <select id="gameSport"></select>
+
+      <label for="teamA">Team A</label>
+      <input id="teamA" placeholder="Team A">
+
+      <label for="teamB">Team B</label>
+      <input id="teamB" placeholder="Team B">
+
+      <button onclick="createGame()">Start Game</button>
+    </div>
+
+    <h2>Live Games</h2>
+    <div id="gamesList" class="grid"></div>
+  </section>
+
+  <section id="tournaments" class="tab hidden">
+    <div class="panel">
+      <h2>Create a Tournament</h2>
+
+      <label for="tournamentName">Tournament name</label>
+      <input id="tournamentName" placeholder="Tournament name">
+
+      <label for="tournamentSport">Sport</label>
+      <select id="tournamentSport"></select>
+
+      <button onclick="createTournament()">Create Tournament</button>
+    </div>
+
+    <h2>Community Tournaments</h2>
+    <div id="tournamentsList" class="grid"></div>
+  </section>
+
+  <section id="news" class="tab hidden">
+    <h2>Announcements</h2>
+    <div id="newsList" class="grid"></div>
+  </section>
+
+  <section id="polls" class="tab hidden">
+    <h2>Community Polls</h2>
+    <div id="pollsList" class="grid"></div>
+  </section>
+
+  <section id="countdowns" class="tab hidden">
+    <h2>Countdowns</h2>
+    <div id="countdownsList" class="grid"></div>
+  </section>
+
+  <section id="minigames" class="tab hidden">
+    <h2>Minigames</h2>
+    <div class="grid">
+      <div class="item">
+        <h3>⚽ Penalty Shootout</h3>
+        <p>Try to score as many goals as you can!</p>
+        <button onclick="playPenalty()">Play</button>
+        <p id="penaltyResult" class="muted"></p>
+      </div>
+
+      <div class="item">
+        <h3>🏀 Basketball Challenge</h3>
+        <p>Take a shot and see if you score!</p>
+        <button onclick="playBasketball()">Shoot</button>
+        <p id="basketballResult" class="muted"></p>
+      </div>
+
+      <div class="item">
+        <h3>🏎️ Mini Racing</h3>
+        <p>Race against the computer!</p>
+        <button onclick="playRacing()">Race</button>
+        <p id="racingResult" class="muted"></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="owner" class="tab hidden">
+    <div class="panel">
+      <h2>👑 Owner Panel</h2>
+      <p class="muted">Owner-only community controls.</p>
+
+      <hr>
+      <h3>Post Announcement</h3>
+      <textarea id="announcementText" placeholder="Write an announcement..."></textarea>
+      <button onclick="postAnnouncement()">Publish Announcement</button>
+
+      <hr>
+      <h3>Create Poll</h3>
+      <input id="pollQuestion" placeholder="Poll question">
+      <input id="pollOption1" placeholder="Option 1">
+      <input id="pollOption2" placeholder="Option 2">
+      <input id="pollOption3" placeholder="Option 3 (optional)">
+      <button onclick="createPoll()">Publish Poll</button>
+
+      <hr>
+      <h3>Create Countdown</h3>
+      <input id="countdownTitle" placeholder="Countdown title">
+      <label for="countdownDate">End date and time</label>
+      <input id="countdownDate" type="datetime-local">
+      <button onclick="createCountdown()">Create Countdown</button>
+    </div>
+  </section>
+
+</main>
+</div>
+
+<footer>Sports Creator • Community Sports Platform</footer>
+
+<script>
+"use strict";
+
+/* SUPABASE CONNECTION */
+const SUPABASE_URL = "https://igzjzfkfkjrjxkpburok.supabase.co";
+const SUPABASE_KEY = "sb_publishable_oa-VJ12kJzOtP2MZGr_Y3g_0bk70yPM";
+const AUTH_FUNCTION = SUPABASE_URL + "/functions/v1/username-auth";
+
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+let currentUser = null;
+let currentProfile = null;
+let refreshTimer = null;
+
+const $ = id => document.getElementById(id);
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  })[char]);
 }
 
-function usernameEmail(username: string) {
-  return `${username.toLowerCase()}@users.sportscreator.invalid`;
+function notify(message) {
+  $("message").textContent = message;
+  setTimeout(() => {
+    if ($("message").textContent === message) $("message").textContent = "";
+  }, 5000);
 }
 
-Deno.serve(async (req) => {
-  if (req.method === "OPTIONS") {
-    return new Response("ok", { headers: corsHeaders });
-  }
+function isOwner() {
+  return currentProfile?.role === "owner";
+}
 
-  if (req.method !== "POST") {
-    return response({ error: "Use POST." }, 405);
+async function authenticate(action) {
+  const username = $("username").value.trim();
+  const password = $("password").value;
+
+  $("authMessage").textContent = "Please wait...";
+
+  if (!username || !password) {
+    $("authMessage").textContent = "Enter your username and password.";
+    return;
   }
 
   try {
-    const body = await req.json();
-    const action = body.action;
-    const username = String(body.username ?? "").trim();
-    const password = String(body.password ?? "");
-
-    if (!/^[a-zA-Z0-9_]{3,20}$/.test(username)) {
-      return response({
-        error: "Username must be 3–20 characters and use only letters, numbers, or underscores."
-      }, 400);
-    }
-
-    if (password.length < 8 || password.length > 72) {
-      return response({
-        error: "Password must be between 8 and 72 characters."
-      }, 400);
-    }
-
-    const email = usernameEmail(username);
-
-    if (action === "signup") {
-      const { error: createError } = await admin.auth.admin.createUser({
-        email,
-        password,
-        email_confirm: true,
-        user_metadata: { username },
-      });
-
-      if (createError) {
-        return response({
-          error: "That username may already be taken, or the account could not be created."
-        }, 400);
-      }
-    } else if (action !== "login") {
-      return response({ error: "Unknown action." }, 400);
-    }
-
-    const { data, error } = await publicAuth.auth.signInWithPassword({
-      email,
-      password,
+    const response = await fetch(AUTH_FUNCTION, {
+      method:"POST",
+      headers:{
+        "Content-Type":"application/json",
+        "apikey":SUPABASE_KEY
+      },
+      body:JSON.stringify({action,username,password})
     });
 
-    if (error || !data.session) {
-      return response({
-        error: action === "signup"
-          ? "Account created, but login failed. Try logging in."
-          : "Incorrect username or password."
-      }, 401);
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(result.error || result.message || "Authentication failed.");
     }
 
-    return response({
-      session: {
-        access_token: data.session.access_token,
-        refresh_token: data.session.refresh_token,
-      },
-      user: {
-        id: data.user.id,
-        username: data.user.user_metadata.username,
-      },
+    if (!result.access_token || !result.refresh_token) {
+      throw new Error("The login function did not return a session.");
+    }
+
+    const {error} = await db.auth.setSession({
+      access_token:result.access_token,
+      refresh_token:result.refresh_token
     });
-  } catch {
-    return response({ error: "Something went wrong. Please try again." }, 500);
+
+    if (error) throw error;
+
+    $("authMessage").textContent = "Success!";
+    await loadAccount();
+
+  } catch (error) {
+    $("authMessage").textContent = error.message;
   }
-});
+}
+
+async function logout() {
+  await db.auth.signOut();
+  currentUser = null;
+  currentProfile = null;
+  $("app").classList.add("hidden");
+  $("accountArea").classList.add("hidden");
+  $("authScreen").classList.remove("hidden");
+  clearInterval(refreshTimer);
+}
+
+async function loadAccount() {
+  const {data:{user},error:userError} = await db.auth.getUser();
+
+  if (userError || !user) {
+    $("authScreen").classList.remove("hidden");
+    $("app").classList.add("hidden");
+    return;
+  }
+
+  currentUser = user;
+
+  const {data:profile,error} = await db
+    .from("profiles")
+    .select("id,username,role")
+    .eq("id",user.id)
+    .single();
+
+  if (error) {
+    notify("Could not load your profile: " + error.message);
+    return;
+  }
+
+  currentProfile = profile;
+
+  $("authScreen").classList.add("hidden");
+  $("app").classList.remove("hidden");
+  $("accountArea").classList.remove("hidden");
+  $("welcome").textContent = "Welcome, " + profile.username;
+
+  $("ownerTab").classList.toggle("hidden",!isOwner());
+  $("owner").classList.toggle("hidden",!isOwner());
+
+  await refreshAll();
+
+  clearInterval(refreshTimer);
+  refreshTimer = setInterval(refreshAll,20000);
+}
+
+function showTab(tab,button) {
+  document.querySelectorAll(".tab").forEach(section => {
+    section.classList.add("hidden");
+  });
+
+  $(tab).classList.remove("hidden");
+
+  document.querySelectorAll(".tabs button").forEach(btn => {
+    btn.classList.remove("active");
+  });
+
+  button.classList.add("active");
+}
+
+function changeSportMode() {
+  const json = $("sportMode").value === "json";
+  $("jsonFields").classList.toggle("hidden",!json);
+  $("explainFields").classList.toggle("hidden",json);
+}
+
+async function refreshAll() {
+  if (!currentUser) return;
+
+  await Promise.allSettled([
+    loadSports(),
+    loadGames(),
+    loadTournaments(),
+    loadAnnouncements(),
+    loadPolls(),
+    loadCountdowns()
+  ]);
+}
+
+async function loadSports() {
+  const {data,error} = await db
+    .from("sports")
+    .select("*")
+    .order("created_at",{ascending:false});
+
+  if (error) {
+    $("sportsList").innerHTML = `<p>Could not load sports: ${escapeHTML(error.message)}</p>`;
+    return;
+  }
+
+  $("sportsList").innerHTML = (data || []).map(sport => `
+    <article class="item">
+      <h3>${escapeHTML(sport.name)}</h3>
+      <p>${escapeHTML(sport.description)}</p>
+      <p class="small">Points: ${escapeHTML(sport.points)}</p>
+      ${sport.creator_id === currentUser.id ? `
+        <div class="actions">
+          <button class="danger" onclick="deleteSport('${sport.id}')">Delete My Sport</button>
+        </div>` : ""}
+    </article>
+  `).join("") || "<p>No sports yet. Create the first one!</p>";
+
+  const options = (data || []).map(sport =>
+    `<option value="${sport.id}">${escapeHTML(sport.name)}</option>`
+  ).join("");
+
+  $("gameSport").innerHTML = options || "<option value=''>Create a sport first</option>";
+  $("tournamentSport").innerHTML = options || "<option value=''>Create a sport first</option>";
+}
+
+async function createSport() {
+  let name,description,points;
+
+  if ($("sportMode").value === "json") {
+    try {
+      const sport = JSON.parse($("sportJSON").value);
+      name = sport.name;
+      description = sport.description;
+      points = sport.points;
+    } catch {
+      notify("That JSON is invalid.");
+      return;
+    }
+  } else {
+    name = $("sportName").value.trim();
+    description = $("sportDescription").value.trim();
+    points = $("sportPoints").value.trim();
+  }
+
+  if (!name || !description || !points) {
+    notify("Enter a name, description, and points rules.");
+    return;
+  }
+
+  const {error} = await db.from("sports").insert({
+    name,description,points,creator_id:currentUser.id
+  });
+
+  if (error) {
+    notify("Could not create sport: " + error.message);
+    return;
+  }
+
+  $("sportName").value = "";
+  $("sportDescription").value = "";
+  $("sportPoints").value = "";
+  $("sportJSON").value = "";
+
+  notify("Sport created!");
+  await loadSports();
+}
+
+async function deleteSport(id) {
+  if (!confirm("Delete your sport?")) return;
+
+  const {error} = await db.from("sports")
+    .delete()
+    .eq("id",id)
+    .eq("creator_id",currentUser.id);
+
+  if (error) {
+    notify(error.message);
+    return;
+  }
+
+  notify("Sport deleted.");
+  await loadSports();
+}
+
+async function loadGames() {
+  const {data,error} = await db.from("live_games")
+    .select("*")
+    .order("created_at",{ascending:false});
+
+  if (error) {
+    $("gamesList").innerHTML = `<p>Could not load games: ${escapeHTML(error.message)}</p>`;
+    return;
+  }
+
+  const creatorIds = [...new Set((data || []).map(game => game.creator_id).filter(Boolean))];
+  let profiles = [];
+
+  if (creatorIds.length) {
+    const result = await db.from("profiles")
+      .select("id,role")
+      .in("id",creatorIds);
+
+    if (result.error) {
+      $("gamesList").innerHTML = `<p>Could not check game owners: ${escapeHTML(result.error.message)}</p>`;
+      return;
+    }
+    profiles = result.data || [];
+  }
+
+  $("gamesList").innerHTML = (data || []).map(game => {
+    const creator = profiles.find(p => p.id === game.creator_id);
+    const ownerGame = creator?.role === "owner";
+    const mine = game.creator_id === currentUser.id;
+
+    return `
+      <article class="item ${ownerGame ? "owner-game" : ""}">
+        ${ownerGame ? '<div class="owner-game-label">★ OWNER GAME</div>' : ""}
+        <h3>${escapeHTML(game.team_a)} vs ${escapeHTML(game.team_b)}</h3>
+        <div class="score">
+          ${Number(game.score_a || 0)} - ${Number(game.score_b || 0)}
+        </div>
+        <p class="status">${escapeHTML(game.status || "live")}</p>
+
+        ${mine && game.status === "live" ? `
+          <div class="actions">
+            <button onclick="changeScore('${game.id}','score_a',1)">+ Team A</button>
+            <button onclick="changeScore('${game.id}','score_b',1)">+ Team B</button>
+            <button class="yellow" onclick="finishGame('${game.id}')">Finish</button>
+          </div>` : ""}
+      </article>
+    `;
+  }).join("") || "<p>No live games right now.</p>";
+}
+
+async function createGame() {
+  const sport_id = $("gameSport").value;
+  const team_a = $("teamA").value.trim();
+  const team_b = $("teamB").value.trim();
+
+  if (!sport_id || !team_a || !team_b) {
+    notify("Choose a sport and enter both teams.");
+    return;
+  }
+
+  const {error} = await db.from("live_games").insert({
+    sport_id,team_a,team_b,
+    score_a:0,score_b:0,
+    status:"live",
+    creator_id:currentUser.id
+  });
+
+  if (error) {
+    notify("Could not start game: " + error.message);
+    return;
+  }
+
+  $("teamA").value = "";
+  $("teamB").value = "";
+  notify("Live game started!");
+  await loadGames();
+}
+
+async function changeScore(id,column,amount) {
+  const {data:game,error:readError} = await db.from("live_games")
+    .select("score_a,score_b")
+    .eq("id",id)
+    .eq("creator_id",currentUser.id)
+    .single();
+
+  if (readError) {
+    notify(readError.message);
+    return;
+  }
+
+  const {error} = await db.from("live_games")
+    .update({[column]:Number(game[column] || 0) + amount})
+    .eq("id",id)
+    .eq("creator_id",currentUser.id);
+
+  if (error) notify(error.message);
+  else await loadGames();
+}
+
+async function finishGame(id) {
+  const {error} = await db.from("live_games")
+    .update({status:"finished"})
+    .eq("id",id)
+    .eq("creator_id",currentUser.id);
+
+  if (error) notify(error.message);
+  else {
+    notify("Game finished!");
+    await loadGames();
+  }
+}
+
+async function createTournament() {
+  const name = $("tournamentName").value.trim();
+  const sport_id = $("tournamentSport").value;
+
+  if (!name || !sport_id) {
+    notify("Enter a name and choose a sport.");
+    return;
+  }
+
+  const {error} = await db.from("tournaments").insert({
+    name,sport_id,creator_id:currentUser.id
+  });
+
+  if (error) {
+    notify("Could not create tournament: " + error.message);
+    return;
+  }
+
+  $("tournamentName").value = "";
+  notify("Tournament created!");
+  await loadTournaments();
+}
+
+async function loadTournaments() {
+  const {data,error} = await db.from("tournaments")
+    .select("*")
+    .order("created_at",{ascending:false});
+
+  if (error) {
+    $("tournamentsList").innerHTML = `<p>${escapeHTML(error.message)}</p>`;
+    return;
+  }
+
+  $("tournamentsList").innerHTML = (data || []).map(t => `
+    <article class="item">
+      <h3>🏆 ${escapeHTML(t.name)}</h3>
+      <p class="small">Community tournament</p>
+      ${t.creator_id === currentUser.id ? `
+        <button class="danger" onclick="deleteTournament('${t.id}')">Delete My Tournament</button>
+      ` : ""}
+    </article>
+  `).join("") || "<p>No tournaments yet.</p>";
+}
+
+async function deleteTournament(id) {
+  if (!confirm("Delete this tournament?")) return;
+
+  const {error} = await db.from("tournaments")
+    .delete()
+    .eq("id",id)
+    .eq("creator_id",currentUser.id);
+
+  if (error) notify(error.message);
+  else await loadTournaments();
+}
+
+async function loadAnnouncements() {
+  const {data,error} = await db.from("announcements")
+    .select("*")
+    .order("created_at",{ascending:false});
+
+  if (error) {
+    $("newsList").innerHTML = `<p>${escapeHTML(error.message)}</p>`;
+    return;
+  }
+
+  $("newsList").innerHTML = (data || []).map(item => `
+    <article class="item">
+      <h3>📢 Announcement</h3>
+      <p>${escapeHTML(item.message)}</p>
+      <p class="small">${item.created_at ? new Date(item.created_at).toLocaleString() : ""}</p>
+    </article>
+  `).join("") || "<p>No announcements yet.</p>";
+}
+
+async function postAnnouncement() {
+  if (!isOwner()) return;
+
+  const message = $("announcementText").value.trim();
+  if (!message) {
+    notify("Write an announcement first.");
+    return;
+  }
+
+  const {error} = await db.from("announcements").insert({
+    message,creator_id:currentUser.id
+  });
+
+  if (error) {
+    notify(error.message);
+    return;
+  }
+
+  $("announcementText").value = "";
+  notify("Announcement published!");
+  await loadAnnouncements();
+}
+
+async function createPoll() {
+  if (!isOwner()) return;
+
+  const question = $("pollQuestion").value.trim();
+  const options = [
+    $("pollOption1").value.trim(),
+    $("pollOption2").value.trim(),
+    $("pollOption3").value.trim()
+  ].filter(Boolean);
+
+  if (!question || options.length < 2) {
+    notify("Add a question and at least two options.");
+    return;
+  }
+
+  const {error} = await db.from("polls").insert({
+    question,options,creator_id:currentUser.id
+  });
+
+  if (error) {
+    notify(error.message);
+    return;
+  }
+
+  $("pollQuestion").value = "";
+  $("pollOption1").value = "";
+  $("pollOption2").value = "";
+  $("pollOption3").value = "";
+
+  notify("Poll published!");
+  await loadPolls();
+}
+
+async function loadPolls() {
+  const {data,error} = await db.from("polls")
+    .select("*")
+    .order("created_at",{ascending:false});
+
+  if (error) {
+    $("pollsList").innerHTML = `<p>${escapeHTML(error.message)}</p>`;
+    return;
+  }
+
+  $("pollsList").innerHTML = (data || []).map(poll => {
+    let options = poll.options;
+    if (typeof options === "string") {
+      try { options = JSON.parse(options); } catch { options = []; }
+    }
+
+    if (!Array.isArray(options)) options = [];
+
+    return `
+      <article class="item">
+        <h3>📊 ${escapeHTML(poll.question)}</h3>
+        ${options.map((option,index) => `
+          <button style="display:block;width:100%;margin:7px 0"
+            onclick="vote('${poll.id}',${index})">
+            ${escapeHTML(option)}
+          </button>
+        `).join("")}
+      </article>
+    `;
+  }).join("") || "<p>No polls yet.</p>";
+}
+
+async function vote(poll_id,choice) {
+  const {error} = await db.from("poll_votes").insert({
+    poll_id,user_id:currentUser.id,choice
+  });
+
+  if (error) {
+    notify(error.message.includes("duplicate")
+      ? "You have already voted."
+      : error.message);
+    return;
+  }
+
+  notify("Your vote was submitted!");
+}
+
+async function createCountdown() {
+  if (!isOwner()) return;
+
+  const title = $("countdownTitle").value.trim();
+  const date = $("countdownDate").value;
+
+  if (!title || !date || new Date(date) <= new Date()) {
+    notify("Enter a title and a future date.");
+    return;
+  }
+
+  const {error} = await db.from("countdowns").insert({
+    title,
+    ends_at:new Date(date).toISOString(),
+    creator_id:currentUser.id
+  });
+
+  if (error) {
+    notify(error.message);
+    return;
+  }
+
+  $("countdownTitle").value = "";
+  $("countdownDate").value = "";
+  notify("Countdown created!");
+  await loadCountdowns();
+}
+
+async function loadCountdowns() {
+  const {data,error} = await db.from("countdowns")
+    .select("*")
+    .order("ends_at",{ascending:true});
+
+  if (error) {
+    $("countdownsList").innerHTML = `<p>${escapeHTML(error.message)}</p>`;
+    return;
+  }
+
+  $("countdownsList").innerHTML = (data || []).map(c => {
+    const remaining = new Date(c.ends_at) - new Date();
+    let time = "Finished";
+
+    if (remaining > 0) {
+      const days = Math.floor(remaining / 86400000);
+      const hours = Math.floor((remaining % 86400000) / 3600000);
+      const minutes = Math.floor((remaining % 3600000) / 60000);
+      const seconds = Math.floor((remaining % 60000) / 1000);
+      time = `${days}d ${hours}h ${minutes}m ${seconds}s`;
+    }
+
+    return `
+      <article class="item">
+        <h3>⏳ ${escapeHTML(c.title)}</h3>
+        <div class="score">${time}</div>
+      </article>
+    `;
+  }).join("") || "<p>No countdowns yet.</p>";
+}
+
+/* MINIGAMES */
+function playPenalty() {
+  const scored = Math.random() < 0.65;
+  $("penaltyResult").textContent = scored ? "GOAL! ⚽" : "The goalkeeper saved it!";
+}
+
+function playBasketball() {
+  const scored = Math.random() < 0.55;
+  $("basketballResult").textContent = scored ? "SWISH! 🏀" : "Missed! Try again!";
+}
+
+function playRacing() {
+  const player = Math.floor(Math.random()*100);
+  const computer = Math.floor(Math.random()*100);
+
+  $("racingResult").textContent =
+    player > computer ? "You won the race! 🏁" :
+    player < computer ? "Computer won. Try again!" :
+    "It's a tie!";
+}
+
+/* STARTUP */
+async function start() {
+  const {data:{session}} = await db.auth.getSession();
+
+  if (session) {
+    await loadAccount();
+  }
+
+  db.auth.onAuthStateChange((event,session) => {
+    if (event === "SIGNED_OUT") {
+      currentUser = null;
+      currentProfile = null;
+      clearInterval(refreshTimer);
+      $("app").classList.add("hidden");
+      $("accountArea").classList.add("hidden");
+      $("authScreen").classList.remove("hidden");
+    }
+
+    if (event === "SIGNED_IN" && session && !currentUser) {
+      setTimeout(loadAccount,0);
+    }
+  });
+}
+
+start();
+</script>
+
+</body>
+</html>
